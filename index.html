@@ -1,0 +1,141 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>For Simran</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Cormorant+Garamond:ital,wght@1,500&display=swap">
+<style>
+/* Layout: one full-screen scene, message centred, roses on canvases behind and in front */
+:root{--night:#17030b;--wine:#4a0a1f;--blush:#ffd9df;--rose:#ff6f8b;--gold:#f3c99b;color-scheme:dark;
+--script:"Great Vibes","Snell Roundhand",cursive;--serif:"Cormorant Garamond",Georgia,serif}
+html,body{height:100%;margin:0;overflow:hidden}
+body{background:var(--night);color:var(--blush)}
+.scene{position:fixed;inset:0;background:radial-gradient(ellipse at 50% 48%,#6d1230 0%,var(--wine) 32%,var(--night) 78%);
+touch-action:manipulation;cursor:pointer;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#front{z-index:3}
+main{position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;
+text-align:center;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));pointer-events:none}
+main::before{content:"";position:absolute;width:min(100%,900px);height:70%;background:radial-gradient(closest-side,rgba(30,2,12,.7),transparent);z-index:-1}
+h1{margin:0;font:400 clamp(3.6rem,min(17vw,19vh),9.5rem)/1.12 var(--script);animation:glow 3.2s ease-in-out infinite}
+h1 span{display:block;animation:rise 1.6s ease-out backwards}
+h1 .love{padding:0 .1em}
+h1 .name{font-size:1.25em;color:var(--rose);padding:0 .15em;animation-delay:.7s}
+.heart{width:clamp(28px,7vw,44px);margin-top:1.2rem;fill:var(--rose);animation:beat 1.5s ease-in-out infinite}
+.hint{position:absolute;left:16px;right:16px;bottom:calc(22px + env(safe-area-inset-bottom,0px));margin:0;
+font:italic 500 1.15rem var(--serif);letter-spacing:.04em;color:var(--gold)}
+@keyframes rise{from{opacity:0;transform:translateY(22px)}}
+@keyframes glow{0%,100%{text-shadow:0 0 14px rgba(255,111,139,.4),0 3px 14px #17030b}50%{text-shadow:0 0 34px rgba(255,111,139,.85),0 3px 14px #17030b}}
+@keyframes beat{0%,40%,100%{transform:scale(1)}20%{transform:scale(1.22)}30%{transform:scale(1.05)}}
+@media (prefers-reduced-motion:reduce){h1,h1 span,.heart{animation:none}}
+</style>
+<div class="scene" id="scene">
+<canvas id="back" aria-hidden="true"></canvas>
+<main>
+<h1><span class="love">I love you</span><span class="name">Simran</span></h1>
+<svg class="heart" viewBox="0 0 32 29" aria-hidden="true"><path d="M16 29C7 22 0 16 0 8.500C0 3.800 3.700 0 8.300 0C11.600 0 14.500 1.900 16 4.700C17.500 1.900 20.400 0 23.700 0C28.300 0 32 3.800 32 8.500C32 16 25 22 16 29Z"/></svg>
+<p class="hint">tap anywhere for more roses</p>
+</main>
+<canvas id="front" aria-hidden="true"></canvas>
+</div>
+<script>
+(()=>{
+const back=document.getElementById('back'),front=document.getElementById('front');
+const bx=back.getContext('2d'),fx=front.getContext('2d');
+const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const rand=(a,b)=>a+Math.random()*(b-a);
+const S=220,TAU=Math.PI*2;
+const shades=[ /* light, mid, deep */
+ ['#ff5a6e','#c80f2e','#5c0012'],
+ ['#ff3f5c','#a80724','#43000d'],
+ ['#ffb3c4','#ee5f82','#8c1f45'],
+ ['#ffe1e6','#f598ab','#a8425f']];
+
+function sprite(draw){const c=document.createElement('canvas');c.width=c.height=S;const g=c.getContext('2d');g.translate(S/2,S/2);draw(g);return c}
+
+function petal(g,r,w,[l,m,d]){
+  const gr=g.createRadialGradient(0,0,r*.1,0,0,r*1.05);
+  gr.addColorStop(0,d);gr.addColorStop(.62,m);gr.addColorStop(1,l);
+  g.beginPath();g.moveTo(0,0);
+  g.bezierCurveTo(w*.7,-r*.15,w*1.15,-r*.85,w*.35,-r*.98);
+  g.quadraticCurveTo(0,-r*.9,-w*.35,-r*.98);
+  g.bezierCurveTo(-w*1.15,-r*.85,-w*.7,-r*.15,0,0);
+  g.fillStyle=gr;g.shadowColor='rgba(30,0,8,.55)';g.shadowBlur=9;g.fill();
+  g.shadowBlur=0;g.strokeStyle='rgba(255,215,222,.3)';g.lineWidth=1.2;g.stroke();
+}
+function leaf(g,a){
+  g.save();g.rotate(a);
+  const gr=g.createLinearGradient(-30,-60,30,-60);gr.addColorStop(0,'#1d4a2a');gr.addColorStop(1,'#3f7d46');
+  g.fillStyle=gr;g.beginPath();g.moveTo(0,-40);g.quadraticCurveTo(44,-62,0,-108);g.quadraticCurveTo(-44,-62,0,-40);g.fill();
+  g.strokeStyle='rgba(190,230,180,.35)';g.lineWidth=1.5;g.beginPath();g.moveTo(0,-45);g.lineTo(0,-102);g.stroke();g.restore();
+}
+function rose(c){return sprite(g=>{
+  leaf(g,2.2);leaf(g,4.3);
+  [[5,92,66,0],[5,76,58,.63],[5,60,48,.15],[4,45,40,.9],[3,32,32,.3]].forEach(([n,r,w,o])=>{
+    for(let i=0;i<n;i++){g.save();g.rotate(o+i*TAU/n+rand(-.12,.12));petal(g,r*rand(.94,1.04),w,c);g.restore()}
+  });
+  /* furled heart of the bloom */
+  const gr=g.createRadialGradient(0,0,2,0,0,22);gr.addColorStop(0,c[2]);gr.addColorStop(1,c[1]);
+  g.fillStyle=gr;g.beginPath();g.arc(0,0,19,0,TAU);g.fill();
+  g.lineCap='round';
+  for(let i=0;i<7;i++){const r=19-i*2.4,a=i*2.3;
+    g.beginPath();g.arc(Math.cos(a)*1.8,Math.sin(a)*1.8,r,a,a+3.9);
+    g.strokeStyle=c[2];g.lineWidth=3.4;g.stroke();
+    g.beginPath();g.arc(Math.cos(a)*1.8,Math.sin(a)*1.8,r-2,a+.2,a+3.5);
+    g.strokeStyle=c[0];g.globalAlpha=.65;g.lineWidth=1.3;g.stroke();g.globalAlpha=1}
+})}
+const roses=shades.map(rose);
+const petals=shades.map(c=>sprite(g=>{g.translate(0,80);petal(g,160,105,c)}));
+
+let W,H,items=[];
+function make(anywhere,burst){
+  const depth=Math.random();            /* 0 far, 1 near */
+  const isRose=Math.random()<.55;
+  const base=Math.max(.75,Math.min(1.25,Math.min(W,H)/600));
+  const size=(isRose?34+depth*70:16+depth*28)*base;
+  return {img:(isRose?roses:petals)[Math.random()*4|0],size,depth,burst,
+    x:rand(0,W),y:anywhere?rand(-size,H):rand(-H*.25,0)-size,
+    vy:(32+depth*70)*(calm?.4:1),vx:0,
+    a:rand(0,TAU),spin:rand(-.7,.7)*(calm?.3:1),
+    phase:rand(0,TAU),sway:rand(12,42),flip:isRose?0:rand(1,2.6),
+    front:!isRose&&depth>.8};
+}
+function resize(){
+  const d=Math.min(devicePixelRatio||1,2),ow=W;
+  W=innerWidth;H=innerHeight;
+  for(const [c,g] of [[back,bx],[front,fx]]){c.width=W*d;c.height=H*d;g.setTransform(d,0,0,d,0,0)}
+  const n=Math.round(Math.max(28,Math.min(80,W*H/13000))*(calm?.5:1));
+  if(!ow||Math.abs(ow-W)>40){items=Array.from({length:n},()=>make(true));
+    /* start with most roses above the screen so they visibly fall in */
+    items.forEach((p,i)=>{if(i%3)p.y-=H*.7});
+    items.sort((a,b)=>a.depth-b.depth)}
+}
+addEventListener('resize',resize);resize();
+
+document.getElementById('scene').addEventListener('pointerdown',e=>{
+  if(items.length>180)return;
+  for(let i=0;i<14;i++){const p=make(false,true);
+    p.x=e.clientX+rand(-20,20);p.y=e.clientY+rand(-20,20);p.vx=rand(-170,170);p.up=rand(-260,-40);p.size*=.75;p.front=!p.flip?false:true;items.push(p)}
+});
+
+let last=performance.now();
+function frame(now){
+  const dt=Math.min((now-last)/1000,.05);last=now;
+  bx.clearRect(0,0,W,H);fx.clearRect(0,0,W,H);
+  for(let i=items.length-1;i>=0;i--){const p=items[i];
+    p.phase+=dt*1.3;p.a+=p.spin*dt;p.y+=p.vy*dt;p.x+=p.vx*dt;p.vx*=Math.pow(.25,dt);
+    if(p.up){p.y+=p.up*dt;p.up*=Math.pow(.15,dt)}
+    if(p.y>H+p.size){ if(p.burst){items.splice(i,1)}else Object.assign(p,make(false),{depth:p.depth,front:p.front}) }
+  }
+  for(const p of items){
+    const g=p.front?fx:bx;
+    g.save();g.globalAlpha=p.front?.92:.35+p.depth*.65;
+    g.translate(p.x+Math.sin(p.phase)*p.sway,p.y);g.rotate(p.a);
+    if(p.flip)g.scale(Math.max(.15,Math.abs(Math.cos(p.phase*p.flip))),1);
+    g.drawImage(p.img,-p.size/2,-p.size/2,p.size,p.size);g.restore();
+  }
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+})();
+</script>
+
+</body></html>
